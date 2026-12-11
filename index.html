@@ -24,23 +24,23 @@ body{
 }
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 main{
-  position:relative;z-index:1;min-height:100vh;min-height:100svh;
+  position:relative;z-index:1;min-height:100vh;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   text-align:center;padding:2.5rem 1.25rem 3rem;
 }
 h1{margin:0;font-family:"Cormorant Garamond","Iowan Old Style",Georgia,serif;font-weight:500;line-height:1}
-.hb{display:block;font-size:clamp(2.6rem,13vw,7rem);letter-spacing:.01em;color:var(--ivory);
+.hb{display:block;font-size:clamp(3rem,13vw,7rem);letter-spacing:.01em;color:var(--ivory);
   text-shadow:0 0 40px rgba(255,143,171,.55);
   animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
 .name{display:block;font-size:clamp(2.4rem,10vw,5rem);font-style:italic;color:var(--rose);margin-top:.1em;
   animation:rise 1.6s .5s cubic-bezier(.2,.7,.2,1) both}
 @keyframes rise{from{opacity:0;filter:blur(14px);transform:translateY(18px)}to{opacity:1;filter:blur(0);transform:none}}
 
-.cake{width:min(86vw,360px);height:auto;margin:1.25rem 0 .5rem;overflow:visible;animation:rise 1.6s 1s both}
+.cake{width:min(78vw,340px);margin:1.5rem 0 .5rem;overflow:visible;animation:rise 1.6s 1s both}
 .candle:focus-visible{outline:none}
 .candle:focus-visible .ring{opacity:1}
 .ring{opacity:0;fill:none;stroke:var(--gold);stroke-width:2}
-.candle{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.candle{cursor:pointer}
 .flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.2s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
 .candle:nth-child(2) .flame{animation-delay:.3s}.candle:nth-child(3) .flame{animation-delay:.6s}.candle:nth-child(4) .flame{animation-delay:.15s}
 .glow{transition:opacity .5s}
@@ -66,11 +66,6 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .snd:hover{background:rgba(255,244,234,.12)}
 .snd:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .snd .slash{display:none}.snd.off .slash{display:inline}.snd.off .waves{display:none}
-@media (max-width:380px){.hint{font-size:.98rem}.note{font-size:1.1rem}}
-@media (max-height:520px) and (orientation:landscape){
-  main{justify-content:flex-start;padding-top:1.5rem}
-  .cake{width:min(60vw,260px)}
-}
 @media (prefers-reduced-motion:reduce){
   .hb,.name,.cake{animation:none}.flame{animation:none}.candle.out .smoke{animation:none}
 }
@@ -78,7 +73,7 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<button class="snd" id="snd" type="button" aria-label="Mute sound" hidden>
+<button class="snd" id="snd" type="button" aria-label="Mute sound">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/><path class="slash" d="M16 9l5 6M21 9l-5 6"/></svg>
 </button>
 <main>
@@ -94,7 +89,6 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     <text x="160" y="168" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="32" font-weight="500" letter-spacing="2" fill="#fff4ea">23</text>
     <g id="candles">
       <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 1" data-x="110">
-        <rect class="hit" x="95" y="48" width="30" height="80" fill="transparent"/>
         <rect x="106" y="86" width="8" height="38" rx="2" fill="#ffd27a"/><rect x="106" y="96" width="8" height="5" fill="#fff4ea"/><rect x="106" y="108" width="8" height="5" fill="#fff4ea"/>
         <circle class="glow" cx="110" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
         <path class="flame" d="M110 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
@@ -102,7 +96,6 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
         <circle class="ring" cx="110" cy="76" r="26"/>
       </g>
       <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 2" data-x="145">
-        <rect class="hit" x="130" y="48" width="30" height="80" fill="transparent"/>
         <rect x="141" y="86" width="8" height="38" rx="2" fill="#ff8fab"/><rect x="141" y="96" width="8" height="5" fill="#fff4ea"/><rect x="141" y="108" width="8" height="5" fill="#fff4ea"/>
         <circle class="glow" cx="145" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
         <path class="flame" d="M145 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
@@ -110,7 +103,6 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
         <circle class="ring" cx="145" cy="76" r="26"/>
       </g>
       <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 3" data-x="180">
-        <rect class="hit" x="165" y="48" width="30" height="80" fill="transparent"/>
         <rect x="176" y="86" width="8" height="38" rx="2" fill="#cdb4ff"/><rect x="176" y="96" width="8" height="5" fill="#fff4ea"/><rect x="176" y="108" width="8" height="5" fill="#fff4ea"/>
         <circle class="glow" cx="180" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
         <path class="flame" d="M180 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
@@ -118,7 +110,6 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
         <circle class="ring" cx="180" cy="76" r="26"/>
       </g>
       <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 4" data-x="215">
-        <rect class="hit" x="200" y="48" width="30" height="80" fill="transparent"/>
         <rect x="211" y="86" width="8" height="38" rx="2" fill="#ffd27a"/><rect x="211" y="96" width="8" height="5" fill="#fff4ea"/><rect x="211" y="108" width="8" height="5" fill="#fff4ea"/>
         <circle class="glow" cx="215" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
         <path class="flame" d="M215 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
@@ -128,7 +119,7 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
     </g>
   </svg>
 
-  <p class="hint" id="hint">Make a wish, then tap each candle to blow it out.</p>
+  <p class="hint" id="hint">Make a wish, then tap the candles.</p>
   <div class="note" id="note" aria-live="polite"></div>
   <button class="again" id="again" type="button">Light them again</button>
 </main>
@@ -159,7 +150,6 @@ function update(){
     if(SIGNATURE){ const s = document.createElement("strong"); s.textContent = SIGNATURE; note.append(s); }
     note.classList.add("show"); again.classList.add("show");
     burst();
-    playSong();
   } else if(left > 0 && !done){
     hint.textContent = left === 1 ? "One more candle." : left + " candles left.";
   }
@@ -180,18 +170,65 @@ again.addEventListener("click", () => {
   hint.style.opacity = 1; hint.textContent = "Make another wish.";
 });
 
-/* music: starts when the last candle is blown out.
-   To use your own song, replace song.mp3 with your file (keep the name song.mp3). */
+/* music: her song is embedded in the page; if it can't play, a synthesized music-box tune takes over */
 const snd = document.getElementById("snd");
 const song = new Audio("song.mp3");
 song.loop = true; song.preload = "auto"; song.volume = .85;
-let muted = false;
-function playSong(){
-  const p = song.play();
-  if(p && p.then) p.then(() => { snd.hidden = false; }).catch(() => {});
+let useSynth = false, playing = false, muted = false;
+
+const N = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const TUNE = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+  ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+  ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",1],
+  ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",2]];
+const BEAT = .6, SVOL = .22;
+let actx = null, master = null;
+function initSynth(){
+  if(actx) return true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC(); master = actx.createGain(); master.gain.value = SVOL;
+    const dl = actx.createDelay(); dl.delayTime.value = .32;
+    const fb = actx.createGain(); fb.gain.value = .28;
+    master.connect(actx.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(actx.destination);
+    return true;
+  }catch(e){ actx = null; snd.hidden = true; return false; }
 }
+function ping(f, at, dur){
+  const len = Math.max(dur, .9) + .6;
+  [[1,1],[2,.25],[3,.08]].forEach(([m,g]) => {
+    const o = actx.createOscillator(), e = actx.createGain();
+    o.type = "sine"; o.frequency.value = f*m;
+    e.gain.setValueAtTime(0,at); e.gain.linearRampToValueAtTime(g*.6,at+.01); e.gain.exponentialRampToValueAtTime(.0001,at+len);
+    o.connect(e); e.connect(master); o.start(at); o.stop(at+len+.1);
+  });
+}
+function synthLoop(){
+  let at = actx.currentTime + .15; const t0 = at;
+  TUNE.forEach(([n,b]) => { ping(N[n], at, b*BEAT); at += b*BEAT; });
+  setTimeout(synthLoop, (at - t0 + 3.5)*1000);
+}
+function markOn(){
+  playing = true; snd.classList.remove("off"); snd.setAttribute("aria-label","Mute sound");
+}
+function start(){
+  if(playing) return;
+  if(useSynth){
+    if(!initSynth()) return;
+    actx.resume().then(() => { if(actx.state === "running" && !playing){ markOn(); synthLoop(); } }).catch(() => {});
+    return;
+  }
+  const p = song.play();
+  if(p && p.then) p.then(markOn).catch(() => {});
+}
+song.addEventListener("error", () => { useSynth = true; start(); });
+start(); /* plays right away where the browser allows it, otherwise on her first tap */
+["pointerdown","pointerup","keydown","touchend","click"].forEach(ev => addEventListener(ev, start, {passive:true}));
 snd.addEventListener("click", () => {
-  muted = !muted; song.muted = muted;
+  if(!playing){ start(); return; }
+  muted = !muted;
+  if(useSynth) master.gain.setTargetAtTime(muted ? 0 : SVOL, actx.currentTime, .05);
+  else song.muted = muted;
   snd.classList.toggle("off", muted);
   snd.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
 });
