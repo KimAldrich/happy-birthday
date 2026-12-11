@@ -78,7 +78,7 @@ button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 </head>
 <body>
 <canvas id="fx" aria-hidden="true"></canvas>
-<button class="snd" id="snd" type="button" aria-label="Mute sound" hidden>
+<button class="snd" id="snd" type="button" aria-label="Mute sound">
   <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/><path class="slash" d="M16 9l5 6M21 9l-5 6"/></svg>
 </button>
 <main>
@@ -159,7 +159,6 @@ function update(){
     if(SIGNATURE){ const s = document.createElement("strong"); s.textContent = SIGNATURE; note.append(s); }
     note.classList.add("show"); again.classList.add("show");
     burst();
-    playSong();
   } else if(left > 0 && !done){
     hint.textContent = left === 1 ? "One more candle." : left + " candles left.";
   }
@@ -180,18 +179,67 @@ again.addEventListener("click", () => {
   hint.style.opacity = 1; hint.textContent = "Make another wish.";
 });
 
-/* music: starts when the last candle is blown out.
-   To use your own song, replace song.mp3 with your file (keep the name song.mp3). */
+/* music: tries to play as soon as the page opens, unmuted. If the browser blocks that,
+   it starts on her first tap. To use your own song, replace song.mp3 (keep the name).
+   If song.mp3 is missing, a soft music-box tune plays instead. */
 const snd = document.getElementById("snd");
 const song = new Audio("song.mp3");
 song.loop = true; song.preload = "auto"; song.volume = .85;
-let muted = false;
-function playSong(){
-  const p = song.play();
-  if(p && p.then) p.then(() => { snd.hidden = false; }).catch(() => {});
+let useSynth = false, playing = false, muted = false;
+
+const N = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const TUNE = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+  ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+  ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",1],
+  ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",2]];
+const BEAT = .6, SVOL = .22;
+let actx = null, master = null;
+function initSynth(){
+  if(actx) return true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC(); master = actx.createGain(); master.gain.value = SVOL;
+    const dl = actx.createDelay(); dl.delayTime.value = .32;
+    const fb = actx.createGain(); fb.gain.value = .28;
+    master.connect(actx.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(actx.destination);
+    return true;
+  }catch(e){ actx = null; snd.hidden = true; return false; }
 }
+function ping(f, at, dur){
+  const len = Math.max(dur, .9) + .6;
+  [[1,1],[2,.25],[3,.08]].forEach(([m,g]) => {
+    const o = actx.createOscillator(), e = actx.createGain();
+    o.type = "sine"; o.frequency.value = f*m;
+    e.gain.setValueAtTime(0,at); e.gain.linearRampToValueAtTime(g*.6,at+.01); e.gain.exponentialRampToValueAtTime(.0001,at+len);
+    o.connect(e); e.connect(master); o.start(at); o.stop(at+len+.1);
+  });
+}
+function synthLoop(){
+  let at = actx.currentTime + .15; const t0 = at;
+  TUNE.forEach(([n,b]) => { ping(N[n], at, b*BEAT); at += b*BEAT; });
+  setTimeout(synthLoop, (at - t0 + 3.5)*1000);
+}
+function markOn(){
+  playing = true; snd.classList.remove("off"); snd.setAttribute("aria-label","Mute sound");
+}
+function start(){
+  if(playing) return;
+  if(useSynth){
+    if(!initSynth()) return;
+    actx.resume().then(() => { if(actx.state === "running" && !playing){ markOn(); synthLoop(); } }).catch(() => {});
+    return;
+  }
+  const p = song.play();
+  if(p && p.then) p.then(markOn).catch(() => {});
+}
+song.addEventListener("error", () => { useSynth = true; start(); });
+start(); /* plays right away where the browser allows it, otherwise on her first tap */
+["pointerdown","pointerup","keydown","touchend","click"].forEach(ev => addEventListener(ev, start, {passive:true}));
 snd.addEventListener("click", () => {
-  muted = !muted; song.muted = muted;
+  if(!playing){ start(); return; }
+  muted = !muted;
+  if(useSynth) master.gain.setTargetAtTime(muted ? 0 : SVOL, actx.currentTime, .05);
+  else song.muted = muted;
   snd.classList.toggle("off", muted);
   snd.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
 });
