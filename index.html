@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday</title>
+<meta name="claude:search" content="A birthday greeting page with a glowing night-sky background, a script-lettered Happy Birthday headline, and a small cake with candles you tap to blow out. Blowing out every candle sets off confetti and reveals a personal message. A song plays in the background, with a button to mute it. Similar to a digital birthday card or e-card.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Figtree:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --night:#1b0f2e; --dusk:#34184f; --rose:#ff8fab; --gold:#ffd27a; --lilac:#cdb4ff; --ivory:#fff4ea;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;min-height:100%;color:var(--ivory);
+  font-family:"Figtree",system-ui,sans-serif;
+  background:radial-gradient(120% 90% at 50% 0%,var(--dusk) 0%,var(--night) 70%) var(--night);
+  overflow-x:hidden;
+}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{
+  position:relative;z-index:1;min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2.5rem 1.25rem 3rem;
+}
+h1{margin:0;font-family:"Cormorant Garamond","Iowan Old Style",Georgia,serif;font-weight:500;line-height:1}
+.hb{display:block;font-size:clamp(3rem,13vw,7rem);letter-spacing:.01em;color:var(--ivory);
+  text-shadow:0 0 40px rgba(255,143,171,.55);
+  animation:rise 1.6s cubic-bezier(.2,.7,.2,1) both}
+.name{display:block;font-size:clamp(2.4rem,10vw,5rem);font-style:italic;color:var(--rose);margin-top:.1em;
+  animation:rise 1.6s .5s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;filter:blur(14px);transform:translateY(18px)}to{opacity:1;filter:blur(0);transform:none}}
+
+.cake{width:min(78vw,340px);margin:1.5rem 0 .5rem;overflow:visible;animation:rise 1.6s 1s both}
+.candle:focus-visible{outline:none}
+.candle:focus-visible .ring{opacity:1}
+.ring{opacity:0;fill:none;stroke:var(--gold);stroke-width:2}
+.candle{cursor:pointer}
+.flame{transform-box:fill-box;transform-origin:50% 100%;animation:flick 1.2s ease-in-out infinite alternate;transition:opacity .5s,transform .5s}
+.candle:nth-child(2) .flame{animation-delay:.3s}.candle:nth-child(3) .flame{animation-delay:.6s}.candle:nth-child(4) .flame{animation-delay:.15s}
+.glow{transition:opacity .5s}
+.candle.out .flame,.candle.out .glow{opacity:0;transform:scale(.3)}
+.smoke{opacity:0;fill:none;stroke:var(--lilac);stroke-width:2;stroke-linecap:round}
+.candle.out .smoke{animation:smoke 2s ease-out}
+@keyframes flick{from{transform:scale(1,1) rotate(-3deg)}to{transform:scale(.92,1.08) rotate(3deg)}}
+@keyframes smoke{0%{opacity:.8;transform:translateY(0)}100%{opacity:0;transform:translateY(-26px)}}
+
+.hint{margin:0;min-height:1.6em;font-size:1.05rem;color:var(--lilac);letter-spacing:.02em;transition:opacity .4s}
+.note{max-width:34ch;margin:1.4rem auto 0;font-size:1.2rem;line-height:1.65;color:var(--ivory);
+  opacity:0;transform:translateY(14px);transition:opacity 1.2s .3s,transform 1.2s .3s;pointer-events:none;height:0;overflow:hidden}
+.note.show{opacity:1;transform:none;height:auto;overflow:visible;pointer-events:auto}
+.note strong{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-style:italic;font-weight:500;font-size:2.2rem;color:var(--gold);margin-top:.6rem}
+button.again{margin-top:1.4rem;background:none;border:1px solid rgba(255,244,234,.35);color:var(--ivory);
+  font:inherit;padding:.6rem 1.3rem;border-radius:999px;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .8s 1.5s,background .2s}
+button.again.show{opacity:1;pointer-events:auto}
+button.again:hover{background:rgba(255,244,234,.1)}
+button.again:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.snd{position:fixed;z-index:5;top:calc(env(safe-area-inset-top,0px) + .75rem);right:.75rem;width:44px;height:44px;display:grid;place-items:center;
+  background:rgba(27,15,46,.55);color:var(--ivory);border:1px solid rgba(255,244,234,.3);border-radius:50%;cursor:pointer;padding:0}
+.snd[hidden]{display:none}
+.snd:hover{background:rgba(255,244,234,.12)}
+.snd:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.snd .slash{display:none}.snd.off .slash{display:inline}.snd.off .waves{display:none}
+@media (prefers-reduced-motion:reduce){
+  .hb,.name,.cake{animation:none}.flame{animation:none}.candle.out .smoke{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<button class="snd" id="snd" type="button" aria-label="Mute sound">
+  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="waves" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/><path class="slash" d="M16 9l5 6M21 9l-5 6"/></svg>
+</button>
+<main>
+  <h1><span class="hb">Happy Birthday</span><span class="name" id="name"></span></h1>
+
+  <svg class="cake" viewBox="0 0 320 270" role="img" aria-label="Birthday cake with the number 23 and four candles">
+    <ellipse cx="160" cy="258" rx="150" ry="10" fill="#0e0719"/>
+    <rect x="50" y="170" width="220" height="82" rx="14" fill="#cdb4ff"/>
+    <path d="M50 182 q10 16 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V170 H50Z" fill="#fff4ea"/>
+    <circle cx="90" cy="218" r="5" fill="#ff8fab"/><circle cx="160" cy="226" r="5" fill="#ffd27a"/><circle cx="230" cy="218" r="5" fill="#ff8fab"/>
+    <rect x="80" y="120" width="160" height="58" rx="12" fill="#ff8fab"/>
+    <path d="M80 132 q10 14 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V120 H80Z" fill="#fff4ea"/>
+    <text x="160" y="168" text-anchor="middle" font-family="Figtree,system-ui,sans-serif" font-size="32" font-weight="500" letter-spacing="2" fill="#fff4ea">23</text>
+    <g id="candles">
+      <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 1" data-x="110">
+        <rect x="106" y="86" width="8" height="38" rx="2" fill="#ffd27a"/><rect x="106" y="96" width="8" height="5" fill="#fff4ea"/><rect x="106" y="108" width="8" height="5" fill="#fff4ea"/>
+        <circle class="glow" cx="110" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
+        <path class="flame" d="M110 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
+        <path class="smoke" d="M110 70 q6 -8 0 -14 t0 -14"/>
+        <circle class="ring" cx="110" cy="76" r="26"/>
+      </g>
+      <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 2" data-x="145">
+        <rect x="141" y="86" width="8" height="38" rx="2" fill="#ff8fab"/><rect x="141" y="96" width="8" height="5" fill="#fff4ea"/><rect x="141" y="108" width="8" height="5" fill="#fff4ea"/>
+        <circle class="glow" cx="145" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
+        <path class="flame" d="M145 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
+        <path class="smoke" d="M145 70 q6 -8 0 -14 t0 -14"/>
+        <circle class="ring" cx="145" cy="76" r="26"/>
+      </g>
+      <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 3" data-x="180">
+        <rect x="176" y="86" width="8" height="38" rx="2" fill="#cdb4ff"/><rect x="176" y="96" width="8" height="5" fill="#fff4ea"/><rect x="176" y="108" width="8" height="5" fill="#fff4ea"/>
+        <circle class="glow" cx="180" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
+        <path class="flame" d="M180 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
+        <path class="smoke" d="M180 70 q6 -8 0 -14 t0 -14"/>
+        <circle class="ring" cx="180" cy="76" r="26"/>
+      </g>
+      <g class="candle" tabindex="0" role="button" aria-label="Blow out candle 4" data-x="215">
+        <rect x="211" y="86" width="8" height="38" rx="2" fill="#ffd27a"/><rect x="211" y="96" width="8" height="5" fill="#fff4ea"/><rect x="211" y="108" width="8" height="5" fill="#fff4ea"/>
+        <circle class="glow" cx="215" cy="72" r="20" fill="#ffd27a" opacity=".16"/>
+        <path class="flame" d="M215 58 c9 10 7 22 0 26 c-7 -4 -9 -16 0 -26Z" fill="#ffb347"/>
+        <path class="smoke" d="M215 70 q6 -8 0 -14 t0 -14"/>
+        <circle class="ring" cx="215" cy="76" r="26"/>
+      </g>
+    </g>
+  </svg>
+
+  <p class="hint" id="hint">Make a wish, then tap the candles.</p>
+  <div class="note" id="note" aria-live="polite"></div>
+  <button class="again" id="again" type="button">Light them again</button>
+</main>
+
+<script>
+/* ✏️ EDIT THESE THREE THINGS */
+const NAME = "Ganda";
+const MESSAGE = "Every year we get older and I’m still on your side, I love you baby ko! Thank you so much for everything, Happy Birthday and Enjoy your Day!!";
+const SIGNATURE = "";
+
+document.getElementById("name").textContent = NAME;
+document.title = "Happy Birthday, " + NAME;
+
+const candles = [...document.querySelectorAll(".candle")];
+const hint = document.getElementById("hint");
+const note = document.getElementById("note");
+const again = document.getElementById("again");
+let done = false;
+
+function update(){
+  const left = candles.filter(c => !c.classList.contains("out")).length;
+  if(left === 0 && !done){
+    done = true;
+    hint.style.opacity = 0;
+    note.innerHTML = "";
+    const p = document.createElement("p"); p.style.margin = 0; p.textContent = MESSAGE;
+    note.append(p);
+    if(SIGNATURE){ const s = document.createElement("strong"); s.textContent = SIGNATURE; note.append(s); }
+    note.classList.add("show"); again.classList.add("show");
+    burst();
+  } else if(left > 0 && !done){
+    hint.textContent = left === 1 ? "One more candle." : left + " candles left.";
+  }
+}
+function toggle(c){
+  if(done) return;
+  c.classList.add("out");
+  update();
+}
+candles.forEach(c => {
+  c.addEventListener("click", () => toggle(c));
+  c.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(c); } });
+});
+again.addEventListener("click", () => {
+  done = false;
+  candles.forEach(c => c.classList.remove("out"));
+  note.classList.remove("show"); again.classList.remove("show");
+  hint.style.opacity = 1; hint.textContent = "Make another wish.";
+});
+
+/* music: her song is embedded in the page; if it can't play, a synthesized music-box tune takes over */
+const snd = document.getElementById("snd");
+const song = new Audio("song.mp3");
+song.loop = true; song.preload = "auto"; song.volume = .85;
+let useSynth = false, playing = false, muted = false;
+
+const N = {G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+const TUNE = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],
+  ["G4",.75],["G4",.25],["A4",1],["G4",1],["D5",1],["C5",2],
+  ["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",1],
+  ["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",2]];
+const BEAT = .6, SVOL = .22;
+let actx = null, master = null;
+function initSynth(){
+  if(actx) return true;
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    actx = new AC(); master = actx.createGain(); master.gain.value = SVOL;
+    const dl = actx.createDelay(); dl.delayTime.value = .32;
+    const fb = actx.createGain(); fb.gain.value = .28;
+    master.connect(actx.destination); master.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(actx.destination);
+    return true;
+  }catch(e){ actx = null; snd.hidden = true; return false; }
+}
+function ping(f, at, dur){
+  const len = Math.max(dur, .9) + .6;
+  [[1,1],[2,.25],[3,.08]].forEach(([m,g]) => {
+    const o = actx.createOscillator(), e = actx.createGain();
+    o.type = "sine"; o.frequency.value = f*m;
+    e.gain.setValueAtTime(0,at); e.gain.linearRampToValueAtTime(g*.6,at+.01); e.gain.exponentialRampToValueAtTime(.0001,at+len);
+    o.connect(e); e.connect(master); o.start(at); o.stop(at+len+.1);
+  });
+}
+function synthLoop(){
+  let at = actx.currentTime + .15; const t0 = at;
+  TUNE.forEach(([n,b]) => { ping(N[n], at, b*BEAT); at += b*BEAT; });
+  setTimeout(synthLoop, (at - t0 + 3.5)*1000);
+}
+function markOn(){
+  playing = true; snd.classList.remove("off"); snd.setAttribute("aria-label","Mute sound");
+}
+function start(){
+  if(playing) return;
+  if(useSynth){
+    if(!initSynth()) return;
+    actx.resume().then(() => { if(actx.state === "running" && !playing){ markOn(); synthLoop(); } }).catch(() => {});
+    return;
+  }
+  const p = song.play();
+  if(p && p.then) p.then(markOn).catch(() => {});
+}
+song.addEventListener("error", () => { useSynth = true; start(); });
+start(); /* plays right away where the browser allows it, otherwise on her first tap */
+["pointerdown","pointerup","keydown","touchend","click"].forEach(ev => addEventListener(ev, start, {passive:true}));
+snd.addEventListener("click", () => {
+  if(!playing){ start(); return; }
+  muted = !muted;
+  if(useSynth) master.gain.setTargetAtTime(muted ? 0 : SVOL, actx.currentTime, .05);
+  else song.muted = muted;
+  snd.classList.toggle("off", muted);
+  snd.setAttribute("aria-label", muted ? "Turn sound on" : "Mute sound");
+});
+
+/* background hearts + confetti */
+const cv = document.getElementById("fx"), ctx = cv.getContext("2d");
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W, H, dpr;
+function size(){ dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+addEventListener("resize", size); size();
+
+const cols = ["#ff8fab","#ffd27a","#cdb4ff","#fff4ea"];
+const rnd = (a,b) => a + Math.random()*(b-a);
+const petalCols = ["#ff8fab","#cdb4ff","#fff4ea","#ff6f91"];
+const floaters = Array.from({length: 24}, () => ({
+  x: rnd(0,1), y: rnd(0,1), s: rnd(14,38), v: reduce ? 0 : rnd(.12,.4), d: rnd(0,6.28), n: Math.random() < .5 ? 5 : 6,
+  c: petalCols[Math.floor(rnd(0,4))]
+}));
+function flower(x,y,r,n,c,rot){
+  ctx.save(); ctx.translate(x,y); ctx.rotate(rot); ctx.fillStyle = c;
+  for(let i=0;i<n;i++){ ctx.rotate(Math.PI*2/n); ctx.beginPath(); ctx.ellipse(0,-r*.55,r*.32,r*.55,0,0,Math.PI*2); ctx.fill(); }
+  ctx.fillStyle = "#ffd27a"; ctx.beginPath(); ctx.arc(0,0,r*.22,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+let bits = [];
+function burst(){
+  if(reduce) return;
+  for(let i=0;i<180;i++){
+    const a = rnd(-Math.PI, 0), v = rnd(5,14);
+    bits.push({x: W/2, y: H*.55, vx: Math.cos(a)*v, vy: Math.sin(a)*v, w: rnd(6,11), h: rnd(4,8), r: rnd(0,6), vr: rnd(-.3,.3), c: cols[Math.floor(rnd(0,4))], life: 1});
+  }
+}
+let t = 0;
+function frame(){
+  t += .01;
+  ctx.clearRect(0,0,W,H);
+  ctx.textAlign = "center";
+  for(const f of floaters){
+    f.y -= f.v/H*1.4; if(f.y < -.05){ f.y = 1.05; f.x = rnd(0,1); }
+    ctx.globalAlpha = .38 + .12*Math.sin(t*3 + f.d);
+    flower(f.x*W + Math.sin(t + f.d)*14, f.y*H, f.s, f.n, f.c, reduce ? f.d : t*.6 + f.d);
+  }
+  for(const b of bits){
+    b.vy += .22; b.vx *= .99; b.x += b.vx; b.y += b.vy; b.r += b.vr; b.life -= .004;
+    ctx.save(); ctx.globalAlpha = Math.max(b.life,0); ctx.translate(b.x,b.y); ctx.rotate(b.r);
+    ctx.fillStyle = b.c; ctx.fillRect(-b.w/2,-b.h/2,b.w,b.h); ctx.restore();
+  }
+  bits = bits.filter(b => b.life > 0 && b.y < H + 40);
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+frame();
+</script>
+</body>
+</html>
